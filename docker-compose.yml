@@ -1,0 +1,65 @@
+services:
+  redis:
+    image: redis:latest
+    platform: linux/amd64
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+    environment:
+      REDIS_USER: ${REDIS_USER}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    ports:
+      - "${REDIS_PORT}:6379"
+
+  postgres:
+    image: postgres:16
+    platform: linux/amd64
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  waha:
+    image: devlikeapro/waha:latest
+    platform: linux/amd64
+    environment:
+      WHATSAPP_HOOK_URL: ${WHATSAPP_HOOK_URL}
+      WHATSAPP_DEFAULT_ENGINE: ${WHATSAPP_DEFAULT_ENGINE}
+      WHATSAPP_HOOK_EVENTS: ${WHATSAPP_HOOK_EVENTS}
+      WAHA_NO_API_KEY: ${WAHA_NO_API_KEY}
+      WAHA_DASHBOARD_NO_PASSWORD: ${WAHA_DASHBOARD_NO_PASSWORD}
+      WHATSAPP_SWAGGER_NO_PASSWORD: ${WHATSAPP_SWAGGER_NO_PASSWORD}
+      WHATSAPP_FILES_LIFETIME: ${WHATSAPP_FILES_LIFETIME}
+    volumes:
+      - waha_sessions:/app/.sessions
+      - waha_media:/app/.media
+    ports:
+      - "${WAHA_PORT}:3000"
+
+  n8n:
+    image: n8nio/n8n:latest
+    platform: linux/amd64
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL}
+      WEBHOOK_URL: ${WEBHOOK_URL}
+      N8N_HOST: ${N8N_HOST}
+      N8N_PROTOCOL: ${N8N_PROTOCOL}
+      N8N_PORT: ${N8N_PORT}
+      GENERIC_TIMEZONE: ${GENERIC_TIMEZONE}
+      N8N_LOG_LEVEL: ${N8N_LOG_LEVEL}
+      N8N_SECURE_COOKIE: ${N8N_SECURE_COOKIE}
+      N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE: ${N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE}
+    volumes:
+      - stack_n8n_data:/home/node/.n8n
+      - ./files:/files
+    ports:
+      - "${N8N_PORT}:5678"
+
+volumes:
+  pgdata:
+  waha_sessions:
+  waha_media:
+  stack_n8n_data:
